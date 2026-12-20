@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:label="宽高黑边与高刷联动"
+        android:theme="@android:style/Theme.DeviceDefault.Light.DarkActionBar">
+
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="自定义应用宽高居中黑边（零绘制防断触），并随应用可见状态智能联动高刷/高触控采样率脚本" />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="93" />
+        <meta-data
+            android:name="xposedsharedprefs"
+            android:value="true" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 主通道：跨进程可见性上报 + Binder 令牌 -->
+        <provider
+            android:name=".ScriptBridgeProvider"
+            android:authorities="com.example.aspectedge.scriptbridge"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+
+        <!-- 回退通道：解决强行停止或重启后 Android 11+ 包可见性撤销问题（随机令牌鉴权） -->
+        <receiver
+            android:name=".ScriptWakeReceiver"
+            android:exported="true" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
